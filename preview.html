@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chore Boy - English Learning Game</title>
+
+<style>
+:root {
+  --blue: #2589d8;
+  --light-blue: #e8f5ff;
+  --dark-blue: #174e91;
+  --yellow: #ffca45;
+  --green: #39b86b;
+  --red: #ef7373;
+  --ink: #263d5c;
+  --white: #ffffff;
+  --shadow: 0 7px 20px rgba(37, 89, 130, .14);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(135deg, #dff3ff, #f8fcff);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: .2s ease;
+}
+
+button:focus-visible {
+  outline: 4px solid #ffbd35;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.hidden { display: none !important; }
+
+/* HEADER */
+
+header {
+  background: linear-gradient(100deg, #1979c7, #52b9ed);
+  color: white;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+}
+
+.logo {
+  font-size: clamp(25px, 4vw, 38px);
+  font-weight: 1000;
+  color: #ffe15a;
+  text-shadow: 3px 4px 0 #174e91;
+  letter-spacing: -1px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.points-counter {
+  background: white;
+  color: var(--dark-blue);
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 19px;
+  font-weight: bold;
+  box-shadow: var(--shadow);
+}
+
+.reset-btn {
+  background: #7548c8;
+  color: white;
+  padding: 12px 19px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.reset-btn:hover { background: #5934a4; }
+
+/* GENERAL LAYOUT */
+
+.container {
+  max-width: 1250px;
+  margin: auto;
+  padding: 22px;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+/* BOY CHARACTER */
+
+.character-panel {
+  background: linear-gradient(160deg, #fff, #e7f6ff);
+  border: 3px solid #c6e8fa;
+  border-radius: 25px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 15px;
+}
+
+.speech {
+  position: relative;
+  background: white;
+  border: 3px solid #b5dafa;
+  border-radius: 20px;
+  padding: 13px;
+  font-size: 17px;
+  font-weight: bold;
+  min-height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.speech:after {
+  content: "";
+  position: absolute;
+  bottom: -13px;
+  left: 45%;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-right: 3px solid #b5dafa;
+  border-bottom: 3px solid #b5dafa;
+  transform: rotate(45deg);
+}
+
+/* Detailed CSS cartoon character.
+   Replace the .boy illustration with your own image if desired:
+   <img src="your-image.png" alt="Cartoon boy" class="boy-image">
+   The CSS illustration works offline and needs no external files. */
+
+.boy-scene {
+  height: 310px;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#d5efff, #f9fdff);
+  border-radius: 18px;
+  margin-top: 15px;
+}
+
+.boy {
+  position: relative;
+  width: 180px;
+  height: 290px;
+  animation: boyIdle 3s ease-in-out infinite;
+}
+
+@keyframes boyIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.boy.celebrate {
+  animation: celebrate .5s ease-in-out infinite alternate;
+}
+
+@keyframes celebrate {
+  from { transform: rotate(-5deg) translateY(-5px); }
+  to { transform: rotate(5deg) translateY(-18px); }
+}
+
+/* Hair behind head */
+.hair-back {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  top: 13px;
+  left: 25px;
+  background: linear-gradient(130deg, #8b4825, #49200f);
+  border-radius: 48% 48% 35% 35%;
+  box-shadow: inset 6px 5px 0 rgba(255,255,255,.13);
+}
+
+/* Neck */
+.neck {
+  position: absolute;
+  top: 112px;
+  left: 72px;
+  width: 39px;
+  height: 40px;
+  background: linear-gradient(90deg, #d88e61, #f3bb91);
+  border-radius: 10px;
+}
+
+/* Face */
+.face {
+  position: absolute;
+  top: 27px;
+  left: 34px;
+  width: 112px;
+  height: 118px;
+  background: linear-gradient(120deg, #ffd1a4, #e9a476);
+  border-radius: 45% 45% 48% 48%;
+  box-shadow: inset -5px -5px 0 rgba(150,70,30,.1);
+  z-index: 3;
+}
+
+/* Ears */
+.ear {
+  position: absolute;
+  top: 78px;
+  width: 23px;
+  height: 32px;
+  background: #e9a476;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.ear.left { left: 22px; }
+.ear.right { right: 22px; }
+
+.ear:after {
+  content: "";
+  position: absolute;
+  inset: 8px 6px;
+  background: #c97b62;
+  border-radius: 50%;
+}
+
+/* Hair on forehead */
+.hair-front {
+  position: absolute;
+  top: 20px;
+  left: 30px;
+  width: 119px;
+  height: 62px;
+  z-index: 5;
+  background: #6d351c;
+  border-radius: 60% 45% 20% 20%;
+  transform: rotate(-5deg);
+  box-shadow: inset 5px 5px 0 rgba(255,255,255,.13);
+}
+
+.hair-front:before {
+  content: "";
+  position: absolute;
+  width: 55px;
+  height: 48px;
+  top: 15px;
+  left: -3px;
+  background: #74401f;
+  border-radius: 50% 20% 60% 20%;
+  transform: rotate(-20deg);
+}
+
+.hair-front:after {
+  content: "";
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  top: 13px;
+  right: 2px;
+  background: #5a2a16;
+  border-radius: 50%;
+}
+
+/* Eyes */
+.eye {
+  position: absolute;
+  top: 76px;
+  width: 22px;
+  height: 28px;
+  background: white;
+  border-radius: 50%;
+  border: 1px solid #d5a17b;
+  z-index: 6;
+}
+
+.eye.left { left: 54px; }
+.eye.right { right: 54px; }
+
+.eye:after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 17px;
+  background: #54301d;
+  border-radius: 50%;
+  left: 5px;
+  top: 6px;
+  box-shadow: inset 3px 2px white;
+}
+
+/* Eyebrows */
+.brow {
+  position: absolute;
+  top: 68px;
+  width: 27px;
+  height: 6px;
+  background: #5b2b18;
+  border-radius: 50%;
+  z-index: 6;
+}
+
+.brow.left { left: 51px; transform: rotate(-8deg); }
+.brow.right { right: 51px; transform: rotate(8deg); }
+
+/* Nose */
+.nose {
+  position: absolute;
+  top: 101px;
+  left: 86px;
+  width: 13px;
+  height: 12px;
+  background: #d98e6b;
+  border-radius: 40% 40% 55% 55%;
+  z-index: 6;
+}
+
+/* Smile */
+.smile {
+  position: absolute;
+  top: 116px;
+  left: 75px;
+  width: 34px;
+  height: 16px;
+  border-bottom: 4px solid #963e38;
+  border-radius: 0 0 50% 50%;
+  z-index: 6;
+}
+
+/* Body and hoodie */
+.hoodie {
+  position: absolute;
+  top: 146px;
+  left: 26px;
+  width: 128px;
+  height: 110px;
+  background: linear-gradient(110deg, #ed3029, #b80e20);
+  border-radius: 38px 38px 15px 15px;
+  z-index: 4;
+  box-shadow: inset 9px 5px 0 rgba(255,255,255,.15);
+}
+
+.hood {
+  position: absolute;
+  top: 145px;
+  left: 54px;
+  width: 73px;
+  height: 52px;
+  background: #a71925;
+  border: 5px solid #8e1724;
+  border-radius: 50%;
+  z-index: 3;
+}
+
+/* Hoodie pocket */
+.pocket {
+  position: absolute;
+  top: 215px;
+  left: 61px;
+  width: 58px;
+  height: 30px;
+  background: #c71d27;
+  border-radius: 5px 5px 15px 15px;
+  z-index: 5;
+}
+
+/* Arms */
+.arm {
+  position: absolute;
+  top: 159px;
+  width: 30px;
+  height: 86px;
+  background: linear-gradient(90deg, #cf252a, #ef4940);
+  border-radius: 20px;
+  z-index: 3;
+}
+
+.arm.left {
+  left: 10px;
+  transform: rotate(15deg);
+}
+
+.arm.right {
+  right: 10px;
+  transform: rotate(-22deg);
+}
+
+.arm:after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 0;
+  width: 29px;
+  height: 27px;
+  background: #edb58d;
+  border-radius: 50%;
+}
+
+/* Legs */
+.leg {
+  position: absolute;
+  top: 245px;
+  width: 43px;
+  height: 39px;
+  background: linear-gradient(90deg, #225b9b, #347bc0);
+  z-index: 3;
+  border-radius: 0 0 12px 12px;
+}
+
+.leg.left { left: 50px; }
+.leg.right { right: 50px; }
+
+/* Shoes */
+.shoe {
+  position: absolute;
+  top: 272px;
+  width: 58px;
+  height: 22px;
+  background: linear-gradient(#fff, #e6e8ef);
+  border-radius: 15px 20px 10px 10px;
+  border-bottom: 5px solid #c4cbd7;
+  z-index: 5;
+}
+
+.shoe.left { left: 38px; }
+.shoe.right { right: 38px; }
+
+.shoe:after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  width: 25px;
+  height: 3px;
+  background: #d32b35;
+}
+
+/* PROGRESS */
+
+.progress-section {
+  background: white;
+  padding: 17px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.progress-title {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.progress-track {
+  height: 19px;
+  background: #e1edf6;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #47c77b, #8be4a5);
+  border-radius: 20px;
+  transition: width .5s ease;
+}
+
+/* CHORES */
+
+.section-title {
+  font-size: 23px;
+  margin: 20px 0 13px;
+  color: #245c93;
+}
+
+.chores-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.chore-card {
+  background: white;
+  border: 3px solid #dceaf5;
+  border-radius: 19px;
+  padding: 15px 8px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  position: relative;
+  min-height: 174px;
+  color: var(--ink);
+}
+
+.chore-card.active {
+  border-color: #ffbd37;
+  background: #fff9e6;
+  cursor: pointer;
+  animation: glow 2s infinite;
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,190,55,.15); }
+  50% { box-shadow: 0 0 0 6px rgba(255,190,55,.25); }
+}
+
+.chore-card.completed {
+  border-color: #55c77b;
+  background: #effff3;
+}
+
+.chore-card.locked {
+  opacity: .58;
+  filter: grayscale(.5);
+  cursor: not-allowed;
+}
+
+.chore-emoji {
+  font-size: 43px;
+  display: block;
+  margin-bottom: 9px;
+}
+
+.chore-name {
+  font-weight: bold;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.card-status {
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.unlocked-activity {
+  margin-top: 7px;
+  font-size: 13px;
+  color: #26884b;
+  line-height: 1.3;
+}
+
+.lock-icon {
+  font-size: 23px;
+  margin-top: 7px;
+}
+
+/* ACTIVITY AREA */
+
+.activity-section {
+  margin-top: 22px;
+  background: #fff6d8;
+  border: 3px solid #ffdc7b;
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.activity-section h3 {
+  margin: 0 0 13px;
+  font-size: 19px;
+}
+
+.activities {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.activity {
+  text-align: center;
+  background: white;
+  border-radius: 13px;
+  padding: 10px 5px;
+  border: 2px solid #f0dfb0;
+  opacity: .45;
+  filter: grayscale(1);
+  transition: .3s;
+}
+
+.activity.unlocked {
+  opacity: 1;
+  filter: none;
+  border-color: #67c77c;
+  animation: pop .4s ease;
+}
+
+@keyframes pop {
+  0% { transform: scale(.8); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.activity-emoji {
+  font-size: 32px;
+  display: block;
+}
+
+.activity-name {
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+/* QUIZ MODAL */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 48, 79, .65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 15px;
+}
+
+.quiz-modal {
+  width: min(620px, 100%);
+  background: white;
+  border-radius: 27px;
+  padding: 25px;
+  box-shadow: 0 15px 50px rgba(0,0,0,.25);
+  border: 5px solid #70b9ee;
+  animation: modalIn .3s ease;
+}
+
+@keyframes modalIn {
+  from { transform: translateY(25px) scale(.95); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.quiz-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.quiz-title {
+  background: #1b5799;
+  color: white;
+  border-radius: 30px;
+  padding: 10px 22px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.close-btn {
+  background: #ff9f35;
+  color: white;
+  border-radius: 50%;
+  width: 39px;
+  height: 39px;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.question {
+  font-size: clamp(21px, 4vw, 27px);
+  line-height: 1.5;
+  font-weight: bold;
+  text-align: center;
+  margin: 23px 0;
+  min-height: 80px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+}
+
+.answer-btn {
+  padding: 14px;
+  background: #e4f2ff;
+  border: 3px solid #91c6f3;
+  border-radius: 16px;
+  font-size: 21px;
+  font-weight: bold;
+  color: #194d85;
+}
+
+.answer-btn:hover:not(:disabled) {
+  background: #cce8ff;
+  transform: scale(1.015);
+}
+
+.answer-btn.correct {
+  background: #d9ffe5;
+  border-color: #42bd6d;
+  color: #16763a;
+}
+
+.answer-btn.incorrect {
+  background: #ffe1e1;
+  border-color: #ed7979;
+  color: #a22d2d;
+}
+
+.feedback {
+  margin-top: 17px;
+  padding: 14px;
+  border-radius: 15px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  min-height: 55px;
+  display: none;
+}
+
+.feedback.good {
+  display: block;
+  background: #e3fbe9;
+  color: #17723b;
+}
+
+.feedback.bad {
+  display: block;
+  background: #fff0e7;
+  color: #a34a25;
+}
+
+.next-btn {
+  display: none;
+  margin: 18px auto 0;
+  background: linear-gradient(#ffdc54, #ffae00);
+  border: 3px solid #e99500;
+  border-radius: 25px;
+  padding: 13px 35px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #382c14;
+}
+
+.next-btn.show { display: block; }
+
+/* START SCREEN */
+
+.screen {
+  min-height: calc(100vh - 75px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.start-card, .victory-card {
+  width: min(800px, 100%);
+  text-align: center;
+  padding: 35px 25px;
+  background: white;
+  border: 5px solid #b6e2fa;
+  border-radius: 32px;
+  box-shadow: var(--shadow);
+}
+
+.start-card h1 {
+  font-size: clamp(38px, 7vw, 65px);
+  color: #f0a900;
+  text-shadow: 3px 4px 0 #194e8b;
+  margin: 10px 0;
+}
+
+.start-card p, .victory-card p {
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.start-illustration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+  margin: 20px;
+}
+
+.start-illustration .boy-scene {
+  width: 210px;
+  height: 300px;
+}
+
+.big-start {
+  background: linear-gradient(#ffdb54, #ffad00);
+  border: 4px solid #e69b00;
+  border-radius: 30px;
+  padding: 17px 55px;
+  font-size: 27px;
+  font-weight: bold;
+  color: #4a3500;
+  box-shadow: 0 5px 0 #c78300;
+}
+
+.big-start:hover { transform: translateY(-3px); }
+
+/* VICTORY */
+
+.victory-card {
+  border-color: #f4d36a;
+  background: linear-gradient(145deg, #fff, #fff8df);
+}
+
+.victory-card h1 {
+  color: #e99e00;
+  font-size: clamp(30px, 6vw, 48px);
+}
+
+.victory-activities {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.victory-item {
+  background: white;
+  border: 2px solid #ffd66e;
+  padding: 14px;
+  border-radius: 17px;
+  min-width: 110px;
+  font-weight: bold;
+}
+
+.victory-item span {
+  display: block;
+  font-size: 38px;
+  margin-bottom: 7px;
+}
+
+.stars {
+  font-size: 42px;
+  letter-spacing: 8px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+  .chores-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .game-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .character-panel {
+    position: relative;
+    top: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .speech {
+    margin: 0;
+  }
+
+  .boy-scene {
+    height: 240px;
+    grid-row: span 2;
+  }
+
+  .boy {
+    transform: scale(.8);
+    transform-origin: bottom center;
+  }
+
+  .chores-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .activities {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .quiz-modal {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 390px) {
+  .character-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .boy-scene { width: 100%; }
+  .chores-grid { grid-template-columns: 1fr 1fr; }
+  .activity-name { font-size: 11px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+<section id="startScreen" class="screen">
+  <div class="start-card">
+    <div class="stars">⭐ 🌟 ⭐</div>
+    <h1>Chore Boy</h1>
+    <p>👦 Help the boy do his chores!</p>
+    <p>Answer 15 easy English questions.</p>
+    <p>Earn points and unlock fun activities!</p>
+
+    <div class="start-illustration">
+      <div class="boy-scene">
+        <div class="boy">
+          <div class="hair-back"></div>
+          <div class="neck"></div>
+          <div class="ear left"></div>
+          <div class="ear right"></div>
+          <div class="face"></div>
+          <div class="hair-front"></div>
+          <div class="brow left"></div>
+          <div class="brow right"></div>
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="nose"></div>
+          <div class="smile"></div>
+          <div class="hood"></div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="hoodie"></div>
+          <div class="pocket"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+          <div class="shoe left"></div>
+          <div class="shoe right"></div>
+        </div>
+      </div>
+      <div style="font-size:75px;line-height:1.6">
+        🧹 🍽️ 🛏️<br>🗑️ 🌱
+      </div>
+    </div>
+
+    <button class="big-start" onclick="startGame()">▶ START</button>
+  </div>
+</section>
+
+<!-- MAIN GAME -->
+<div id="gameScreen" class="hidden">
+
+<header>
+  <div class="logo">⭐ Chore Boy</div>
+
+  <div class="header-right">
+    <div class="points-counter">
+      ⭐ Free Time Points: <span id="headerPoints">0</span>/15
+    </div>
+    <button class="reset-btn" onclick="resetGame()">↻ Reset</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="game-layout">
+
+    <!-- CHARACTER -->
+    <aside class="character-panel">
+      <div class="speech" id="speech">
+        Hi! Let's do some chores!
+      </div>
+
+      <div class="boy-scene">
+        <div class="boy" id="mainBoy">
+          <div class="hair-back"></div>
+          <div class="neck"></div>
+          <div class="ear left"></div>
+          <div class="ear right"></div>
+          <div class="face"></div>
+          <div class="hair-front"></div>
+          <div class="brow left"></div>
+          <div class="brow right"></div>
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="nose"></div>
+          <div class="smile"></div>
+          <div class="hood"></div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="hoodie"></div>
+          <div class="pocket"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+          <div class="shoe left"></div>
+          <div class="shoe right"></div>
+        </div>
+      </div>
+
+      <div style="font-weight:bold;color:#2876a7">
+        Let's do our best! 💪
+      </div>
+    </aside>
+
+    <!-- GAME CONTENT -->
+    <section>
+
+      <div class="progress-section">
+        <div class="progress-title">
+          <span>⭐ Free Time Points</span>
+          <span id="progressText">0 / 15</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">🏠 Help me with my chores!</h2>
+
+      <div class="chores-grid" id="choresGrid"></div>
+
+      <div class="activity-section">
+        <h3>🎁 My Free Time Activities</h3>
+        <div class="activities" id="activities"></div>
+      </div>
+
+    </section>
+  </div>
+</main>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay hidden" id="quizOverlay">
+  <div class="quiz-modal">
+
+    <div class="quiz-top">
+      <div class="quiz-title" id="quizTitle">Grammar Task 1 of 3</div>
+      <button class="close-btn" onclick="closeQuiz()">×</button>
+    </div>
+
+    <div id="quizChore" style="text-align:center;font-size:19px;font-weight:bold;color:#2479b8"></div>
+
+    <div class="question" id="question"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+
+    <button class="next-btn" id="nextBtn" onclick="nextTask()">
+      Next ➜
+    </button>
+
+  </div>
+</div>
+
+<!-- VICTORY SCREEN -->
+<section id="victoryScreen" class="screen hidden">
+  <div class="victory-card">
+    <div class="stars">🌟 ⭐ 🌟 ⭐ 🌟</div>
+    <h1>🎉 GREAT JOB! 🎉</h1>
+
+    <p>
+      You did all your chores and earned all your free time!
+    </p>
+
+    <p style="font-weight:bold;color:#238a50;font-size:23px">
+      ⭐ 15 / 15 FREE TIME POINTS! ⭐
+    </p>
+
+    <div class="start-illustration">
+      <div class="boy-scene">
+        <div class="boy celebrate">
+          <div class="hair-back"></div>
+          <div class="neck"></div>
+          <div class="ear left"></div>
+          <div class="ear right"></div>
+          <div class="face"></div>
+          <div class="hair-front"></div>
+          <div class="brow left"></div>
+          <div class="brow right"></div>
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="nose"></div>
+          <div class="smile"></div>
+          <div class="hood"></div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="hoodie"></div>
+          <div class="pocket"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+          <div class="shoe left"></div>
+          <div class="shoe right"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Now you can enjoy your free time!</h2>
+
+    <div class="victory-activities" id="victoryActivities"></div>
+
+    <button class="big-start" onclick="resetGame()">↻ PLAY AGAIN</button>
+  </div>
+</section>
+
+<script>
+
+/* =========================================
+   GAME DATA
+========================================= */
+
+const chores = [
+  {
+    name: "Sweep the floor",
+    emoji: "🧹",
+    activity: "Play a video game",
+    activityEmoji: "🎮",
+    tasks: [
+      {
+        question: "He ___ the floor every day.",
+        options: ["sweeps", "sweep", "is sweep"],
+        answer: "sweeps",
+        type: "Fill in the blank"
+      },
+      {
+        question: "___ he sweep the floor?",
+        options: ["Does", "Do", "Is"],
+        answer: "Does",
+        type: "Make a question"
+      },
+      {
+        question: "What is he doing? He ___ sweeping.",
+        options: ["is", "are", "am"],
+        answer: "is",
+        type: "Answer the question"
+      }
+    ]
+  },
+
+  {
+    name: "Wash the dishes",
+    emoji: "🍽️",
+    activity: "Watch TV",
+    activityEmoji: "📺",
+    tasks: [
+      {
+        question: "He ___ the dishes every day.",
+        options: ["washes", "wash", "is wash"],
+        answer: "washes",
+        type: "Fill in the blank"
+      },
+      {
+        question: "___ he wash the dishes?",
+        options: ["Does", "Do", "Is"],
+        answer: "Does",
+        type: "Make a question"
+      },
+      {
+        question: "He is ___ the dishes.",
+        options: ["washing", "washes", "wash"],
+        answer: "washing",
+        type: "Present continuous"
+      }
+    ]
+  },
+
+  {
+    name: "Make the bed",
+    emoji: "🛏️",
+    activity: "Ride a bike",
+    activityEmoji: "🚲",
+    tasks: [
+      {
+        question: "He ___ the bed every day.",
+        options: ["makes", "make", "is make"],
+        answer: "makes",
+        type: "Fill in the blank"
+      },
+      {
+        question: "___ he make the bed?",
+        options: ["Does", "Do", "Is"],
+        answer: "Does",
+        type: "Make a question"
+      },
+      {
+        question: "He is ___ the bed.",
+        options: ["making", "makes", "make"],
+        answer: "making",
+        type: "Present continuous"
+      }
+    ]
+  },
+
+  {
+    name: "Take out the trash",
+    emoji: "🗑️",
+    activity: "Read a comic",
+    activityEmoji: "📖",
+    tasks: [
+      {
+        question: "He ___ out the trash.",
+        options: ["takes", "take", "is take"],
+        answer: "takes",
+        type: "Fill in the blank"
+      },
+      {
+        question: "___ he take out the trash?",
+        options: ["Does", "Do", "Is"],
+        answer: "Does",
+        type: "Make a question"
+      },
+      {
+        question: "He is ___ out the trash.",
+        options: ["taking", "takes", "take"],
+        answer: "taking",
+        type: "Present continuous"
+      }
+    ]
+  },
+
+  {
+    name: "Water the plants",
+    emoji: "🌱",
+    activity: "Play with a friend",
+    activityEmoji: "🧒",
+    tasks: [
+      {
+        question: "He ___ the plants every day.",
+        options: ["waters", "water", "is water"],
+        answer: "waters",
+        type: "Fill in the blank"
+      },
+      {
+        question: "___ he water the plants?",
+        options: ["Does", "Do", "Is"],
+        answer: "Does",
+        type: "Make a question"
+      },
+      {
+        question: "He is ___ the plants.",
+        options: ["watering", "waters", "water"],
+        answer: "watering",
+        type: "Present continuous"
+      }
+    ]
+  }
+];
+
+/* =========================================
+   GAME STATE
+========================================= */
+
+let points = 0;
+let currentChore = 0;
+let currentTask = 0;
+let completed = [false, false, false, false, false];
+let chorePoints = [0, 0, 0, 0, 0];
+let quizOpen = false;
+let answered = false;
+
+const activityData = chores.map(chore => ({
+  name: chore.activity,
+  emoji: chore.activityEmoji
+}));
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+function startGame() {
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("victoryScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+
+  updateAll();
+  say("Hi! Let's do some chores! 😊");
+}
+
+function updateAll() {
+  updatePoints();
+  renderChores();
+  renderActivities();
+}
+
+function updatePoints() {
+  document.getElementById("headerPoints").textContent = points;
+  document.getElementById("progressText").textContent = points + " / 15";
+  document.getElementById("progressFill").style.width =
+    (points / 15 * 100) + "%";
+}
+
+/* =========================================
+   CHARACTER SPEECH
+========================================= */
+
+function say(message) {
+  document.getElementById("speech").textContent = message;
+}
+
+/* =========================================
+   CHORE CARDS
+========================================= */
+
+function renderChores() {
+  const grid = document.getElementById("choresGrid");
+  grid.innerHTML = "";
+
+  chores.forEach((chore, index) => {
+    const card = document.createElement("button");
+
+    let status = "";
+    let className = "chore-card";
+
+    if (completed[index]) {
+      className += " completed";
+      status = `
+        <div class="card-status">✅ Completed!</div>
+        <div class="unlocked-activity">
+          ${chore.activityEmoji} ${chore.activity}
+        </div>
+      `;
+    } else if (index === currentChore) {
+      className += " active";
+      status = `<div class="card-status">▶ START</div>`;
+      card.onclick = () => openQuiz(index);
+    } else {
+      className += " locked";
+      status = `<div class="lock-icon">🔒</div>`;
+      card.disabled = true;
+    }
+
+    card.className = className;
+
+    card.innerHTML = `
+      <span class="chore-emoji">${chore.emoji}</span>
+      <div class="chore-name">${chore.name}</div>
+      ${status}
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================
+   FREE TIME ACTIVITIES
+========================================= */
+
+function renderActivities() {
+  const area = document.getElementById("activities");
+  area.innerHTML = "";
+
+  chores.forEach((chore, index) => {
+    const activity = document.createElement("div");
+
+    activity.className = "activity" +
+      (completed[index] ? " unlocked" : "");
+
+    activity.innerHTML = `
+      <span class="activity-emoji">
+        ${completed[index] ? chore.activityEmoji : "🔒"}
+      </span>
+      <div class="activity-name">
+        ${chore.activity}
+      </div>
+    `;
+
+    area.appendChild(activity);
+  });
+}
+
+/* =========================================
+   OPEN QUIZ
+========================================= */
+
+function openQuiz(index) {
+  if (index !== currentChore || completed[index]) return;
+
+  currentChore = index;
+  currentTask = 0;
+  quizOpen = true;
+
+  document.getElementById("quizOverlay").classList.remove("hidden");
+
+  showTask();
+}
+
+/* =========================================
+   DISPLAY TASK
+========================================= */
+
+function showTask() {
+  const chore = chores[currentChore];
+  const task = chore.tasks[currentTask];
+
+  answered = false;
+
+  document.getElementById("quizTitle").textContent =
+    `Grammar Task ${currentTask + 1} of 3`;
+
+  document.getElementById("quizChore").textContent =
+    `${chore.emoji} ${chore.name}`;
+
+  document.getElementById("question").textContent =
+    task.question;
+
+  document.getElementById("feedback").className = "feedback";
+  document.getElementById("feedback").textContent = "";
+
+  document.getElementById("nextBtn").classList.remove("show");
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  task.options.forEach(option => {
+    const button = document.createElement("button");
+
+    button.className = "answer-btn";
+    button.textContent = option;
+
+    button.onclick = () => checkAnswer(option, button);
+
+    options.appendChild(button);
+  });
+}
+
+/* =========================================
+   CHECK ANSWER
+========================================= */
+
+function checkAnswer(selected, button) {
+  if (answered) return;
+
+  const task = chores[currentChore].tasks[currentTask];
+  const feedback = document.getElementById("feedback");
+
+  if (selected === task.answer) {
+    answered = true;
+
+    points++;
+    chorePoints[currentChore]++;
+
+    button.classList.add("correct");
+
+    document.querySelectorAll(".answer-btn").forEach(btn => {
+      btn.disabled = true;
+    });
+
+    updatePoints();
+
+    feedback.className = "feedback good";
+    feedback.textContent = [
+      "🌟 Correct! Great job!",
+      "👏 Excellent!",
+      "🎉 Wonderful!",
+      "⭐ You are amazing!",
+      "💚 That's right!"
+    ][Math.floor(Math.random() * 5)];
+
+    say("Great job! You got a point! ⭐");
+
+    document.getElementById("nextBtn").classList.add("show");
+
+    if (currentTask === 2) {
+      document.getElementById("nextBtn").textContent =
+        "Finish the chore! 🎉";
+    } else {
+      document.getElementById("nextBtn").textContent =
+        "Next ➜";
+    }
+
+  } else {
+    button.classList.add("incorrect");
+
+    feedback.className = "feedback bad";
+    feedback.textContent = "Not quite! Try again! 💪";
+
+    say("Try again! You can do it! 😊");
+
+    setTimeout(() => {
+      button.classList.remove("incorrect");
+    }, 650);
+  }
+}
+
+/* =========================================
+   NEXT TASK
+========================================= */
+
+function nextTask() {
+  if (!answered) return;
+
+  if (currentTask < 2) {
+    currentTask++;
+    showTask();
+    return;
+  }
+
+  finishChore();
+}
+
+/* =========================================
+   COMPLETE CHORE
+========================================= */
+
+function finishChore() {
+  completed[currentChore] = true;
+
+  const chore = chores[currentChore];
+
+  document.getElementById("quizOverlay").classList.add("hidden");
+  quizOpen = false;
+
+  renderChores();
+  renderActivities();
+  updatePoints();
+
+  say(`🎉 I did it! Now I can ${chore.activity.toLowerCase()}!`);
+
+  document.getElementById("mainBoy").classList.add("celebrate");
+
+  setTimeout(() => {
+    document.getElementById("mainBoy").classList.remove("celebrate");
+  }, 1800);
+
+  if (completed.every(value => value === true) && points === 15) {
+    setTimeout(showVictory, 1700);
+    return;
+  }
+
+  currentChore++;
+
+  setTimeout(() => {
+    if (currentChore < 5) {
+      say(`Great! ${chore.activity} is unlocked! 🎁`);
+      renderChores();
+    }
+  }, 1200);
+}
+
+/* =========================================
+   CLOSE QUIZ
+========================================= */
+
+function closeQuiz() {
+  document.getElementById("quizOverlay").classList.add("hidden");
+  quizOpen = false;
+  say("Click the active chore when you're ready!");
+}
+
+/* =========================================
+   VICTORY SCREEN
+========================================= */
+
+function showVictory() {
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("victoryScreen").classList.remove("hidden");
+
+  const area = document.getElementById("victoryActivities");
+  area.innerHTML = "";
+
+  chores.forEach(chore => {
+    const item = document.createElement("div");
+    item.className = "victory-item";
+
+    item.innerHTML = `
+      <span>${chore.activityEmoji}</span>
+      ${chore.activity}
+    `;
+
+    area.appendChild(item);
+  });
+}
+
+/* =========================================
+   RESET
+========================================= */
+
+function resetGame() {
+  points = 0;
+  currentChore = 0;
+  currentTask = 0;
+
+  completed = [false, false, false, false, false];
+  chorePoints = [0, 0, 0, 0, 0];
+
+  quizOpen = false;
+  answered = false;
+
+  document.getElementById("quizOverlay").classList.add("hidden");
+  document.getElementById("victoryScreen").classList.add("hidden");
+
+  document.getElementById("gameScreen").classList.remove("hidden");
+  document.getElementById("startScreen").classList.add("hidden");
+
+  document.getElementById("mainBoy").classList.remove("celebrate");
+
+  updateAll();
+  say("Let's start again! You can do it! 😊");
+}
+
+</script>
+
+</body>
+</html>
